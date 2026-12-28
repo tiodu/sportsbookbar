@@ -1,47 +1,53 @@
 import { create } from "zustand";
-import { COLORS } from "../art/tokens";
-import { mulberry32, pick } from "../sim/rng";
 
 export interface FloorPoint {
   x: number;
   z: number;
 }
 
-// Colours a player blob may spawn as. Excludes lamp/barLamp/ambient (light-
-// only tokens, never a surface colour), cream (reserved for the bartender
-// blob), and the screen-only cool tokens (crt, arcade, alert).
-const PLAYER_COLORS = [
-  COLORS.gold,
-  COLORS.shamrock,
-  COLORS.brass,
-  COLORS.mahogany,
-  COLORS.oak,
-  COLORS.stout,
-] as const;
-
-function randomPlayerColor(): string {
-  // Cosmetic spawn variety, not sim state, so it doesn't need to be
-  // reproducible the way a match does — seeded by the clock rather than a
-  // fixed value. Still goes through src/sim/rng.ts, never Math.random(),
-  // per CLAUDE.md non-negotiable #2.
-  const rng = mulberry32(Date.now() ^ 0x9e3779b9);
-  return pick(rng, PLAYER_COLORS);
+/** A stool: where it is and how high its top sits. */
+export interface SeatPoint extends FloorPoint {
+  y: number;
 }
 
+export const PLAYER_START: FloorPoint = { x: -0.9, z: 2.85 };
+
 interface PlayerState {
-  color: string;
   position: FloorPoint;
-  target: FloorPoint | null;
-  setTarget: (target: FloorPoint) => void;
-  setPosition: (position: FloorPoint) => void;
-  arrive: () => void;
+  /** Points still to walk through. Empty when standing still. */
+  path: readonly FloorPoint[];
+  /** The stool to climb onto once the path is walked. */
+  heading: SeatPoint | null;
+  /** The stool being sat on. */
+  seat: SeatPoint | null;
+  walk: (path: readonly FloorPoint[], heading?: SeatPoint) => void;
+  /** Moves up to `distance` along the path. */
+  advance: (distance: number) => void;
 }
 
 export const usePlayer = create<PlayerState>((set) => ({
-  color: randomPlayerColor(),
-  position: { x: 0, z: 4 },
-  target: null,
-  setTarget: (target) => set({ target }),
-  setPosition: (position) => set({ position }),
-  arrive: () => set({ target: null }),
+  position: PLAYER_START,
+  path: [],
+  heading: null,
+  seat: null,
+  walk: (path, heading) =>
+    set(path.length > 0 ? { path, heading: heading ?? null, seat: null } : {}),
+  advance: (distance) =>
+    set(({ position, path, heading }) => {
+      let at = position;
+      let left = distance;
+      const rest = [...path];
+      while (rest.length > 0) {
+        const next = rest[0]!;
+        const gap = Math.hypot(next.x - at.x, next.z - at.z);
+        if (gap > left) {
+          at = { x: at.x + ((next.x - at.x) / gap) * left, z: at.z + ((next.z - at.z) / gap) * left };
+          return { position: at, path: rest };
+        }
+        left -= gap;
+        at = next;
+        rest.shift();
+      }
+      return { position: at, path: rest, seat: heading, heading: null };
+    }),
 }));

@@ -61,8 +61,6 @@ Token: lampGlow, hex #FFB65C, use: pendant light. Never a surface colour.
 
 Teal means live match information. It never colours wood or walls, beyond a faint spill directly under the telly. Club colours are the twelve in the league spec, on kit, scarves, crests, bunting, confetti and scoreboards.
 
-The older dark tokens stay in tokens.ts only until the room is rebuilt in this style, then they are deleted. Use none of them in new work.
-
 ## Shape
 
 Everything is chunky: thick forms, rounded corners, oversized props. Nothing thin or sharp. The room is a small cutaway with thick wall tops, fuller than it is large.

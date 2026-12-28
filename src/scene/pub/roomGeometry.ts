@@ -15,6 +15,21 @@ export const BAR_STOOLS = [
   { x: -1.95, z: 0.2 },
   { x: -1.95, z: 1.7 },
 ] as const;
+export const TABLE_STOOLS = [
+  { x: 1.7, z: -0.35 },
+  { x: 2.35, z: 2.0 },
+  { x: 4.15, z: 0.75 },
+] as const;
+export interface Seat {
+  readonly x: number;
+  readonly z: number;
+  /** Height of the seat's top. */
+  readonly y: number;
+}
+export const SEATS: readonly Seat[] = [
+  ...BAR_STOOLS.map((s) => ({ ...s, y: 0.66 })),
+  ...TABLE_STOOLS.map((s) => ({ ...s, y: 0.54 })),
+];
 export const LAMPS = [
   { x: -3.1, z: -1 },
   { x: -3.1, z: 1.6 },
@@ -140,9 +155,7 @@ function addSeating(kit: Kit) {
   addPint(kit, 3.1, 0.86, 1.55);
   kit.add(cyl(0.2, 0.2, 0.03, 20), C.foam, 3.5, 0.87, 1.15);
   kit.add(ball(0.13), C.blobApricot, 3.5, 0.9, 1.15, { scale: [1, 0.5, 1] });
-  addStool(kit, 1.7, -0.35, 0.5, C.pubGreenDark);
-  addStool(kit, 2.35, 2.0, 0.5, C.pubGreenDark);
-  addStool(kit, 4.15, 0.75, 0.5, C.pubGreenDark);
+  for (const s of TABLE_STOOLS) addStool(kit, s.x, s.z, 0.5, C.pubGreenDark);
 }
 
 function addCorner(kit: Kit) {

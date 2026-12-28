@@ -1,43 +1,49 @@
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Avatar } from "./Avatar";
+import * as THREE from "three";
+import { TEAMS_BY_ID } from "../sim";
 import { usePlayer } from "../store/usePlayer";
+import { Character } from "./pub/Character";
+import { bakePlayerRing } from "./pub/roomGeometry";
+import { Toon } from "./pub/Toon";
 
-const MOVE_SPEED = 3; // world units per second
+const WALK_SPEED = 3; // world units per second
+const FLOOR = 0.06;
+const FACING_CAMERA = Math.PI / 4;
 
 /**
- * The player blob. Position and movement target live in
- * src/store/usePlayer.ts, not local component state, so other views can
- * read them later. Moves in a straight line toward `target` when set.
+ * The player. Where they are and where they're going lives in the store;
+ * this moves them along the path and turns them to face the way they walk.
  */
 export function Player() {
-  const color = usePlayer((s) => s.color);
-  const position = usePlayer((s) => s.position);
-  const target = usePlayer((s) => s.target);
-  const setPosition = usePlayer((s) => s.setPosition);
-  const arrive = usePlayer((s) => s.arrive);
+  const walking = usePlayer((s) => s.path.length > 0);
+  const seated = usePlayer((s) => s.seat !== null);
+  const ring = useMemo(bakePlayerRing, []);
+  const root = useRef<THREE.Group>(null);
+  const turn = useRef<THREE.Group>(null);
 
   useFrame((_, delta) => {
-    if (!target) return;
+    const before = usePlayer.getState();
+    if (before.path.length > 0) before.advance(WALK_SPEED * Math.min(delta, 0.1));
+    const { position, path, seat } = usePlayer.getState();
+    if (!root.current || !turn.current) return;
 
-    const dx = target.x - position.x;
-    const dz = target.z - position.z;
-    const dist = Math.hypot(dx, dz);
-    const step = MOVE_SPEED * delta;
+    const ease = 1 - Math.exp(-14 * delta);
+    if (seat) root.current.position.lerp(new THREE.Vector3(seat.x, seat.y, seat.z), ease);
+    else root.current.position.set(position.x, THREE.MathUtils.lerp(root.current.position.y, FLOOR, ease), position.z);
 
-    if (dist <= step) {
-      setPosition(target);
-      arrive();
-    } else {
-      setPosition({
-        x: position.x + (dx / dist) * step,
-        z: position.z + (dz / dist) * step,
-      });
-    }
+    const next = path[0];
+    const facing = next ? Math.atan2(next.x - position.x, next.z - position.z) : FACING_CAMERA;
+    const gap = facing - turn.current.rotation.y;
+    turn.current.rotation.y += Math.atan2(Math.sin(gap), Math.cos(gap)) * ease;
   });
 
   return (
-    <group position={[position.x, 0, position.z]}>
-      <Avatar color={color} isMoving={target !== null} />
+    <group ref={root} position={[usePlayer.getState().position.x, FLOOR, usePlayer.getState().position.z]}>
+      {!seated && <Toon baked={ring} castShadow={false} />}
+      <group ref={turn} rotation={[0, FACING_CAMERA, 0]}>
+        <Character look="player" scarf={TEAMS_BY_ID.LEO.colour} moving={walking} />
+      </group>
     </group>
   );
 }

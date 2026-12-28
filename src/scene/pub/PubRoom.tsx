@@ -3,7 +3,7 @@ import type { ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { COLORS as C, FONT_CONDENSED, FONT_DISPLAY } from "../../art/tokens";
 import { paint } from "./kit";
-import { LAMPS, LAMP_HEIGHT, ROOM, TELLY, bakeFloor, bakeLamps, bakeRoom } from "./roomGeometry";
+import { LAMPS, LAMP_HEIGHT, ROOM, SEATS, TELLY, type Seat, bakeFloor, bakeLamps, bakeRoom } from "./roomGeometry";
 import { Toon } from "./Toon";
 
 const drawSign = () =>
@@ -51,10 +51,19 @@ const drawIdleTelly = () =>
     g.fillStyle = C.screenNavy;
     g.fillRect(0, h / 2 - 85, w, 170);
     g.fillStyle = C.brassGold;
-    g.font = `700 130px ${FONT_CONDENSED}`;
+    g.font = `600 130px ${FONT_CONDENSED}`;
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText("Kick-off soon", w / 2, h / 2 + 6);
+  });
+
+const drawGlow = () =>
+  paint(128, 128, (g) => {
+    const light = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    light.addColorStop(0, C.lampGlow);
+    light.addColorStop(1, `${C.lampGlow}00`);
+    g.fillStyle = light;
+    g.fillRect(0, 0, 128, 128);
   });
 
 /** Canvas text needs its font loaded first, so redraw once fonts are in. */
@@ -64,7 +73,7 @@ function usePainted(draw: () => THREE.CanvasTexture): THREE.CanvasTexture {
     let live = true;
     void Promise.all([
       document.fonts.load(`400 40px ${FONT_DISPLAY}`),
-      document.fonts.load(`700 40px ${FONT_CONDENSED}`),
+      document.fonts.load(`600 40px ${FONT_CONDENSED}`),
     ]).then(() => {
       if (live) setTexture(draw());
     });
@@ -99,12 +108,24 @@ export function PubLights() {
   );
 }
 
-/** The whole static pub. `onFloor` gets the point when the floor is tapped. */
-export function PubRoom({ onFloor }: { onFloor?: (x: number, z: number) => void }) {
+interface PubRoomProps {
+  /** The floor was tapped at this point. */
+  onFloor?: (x: number, z: number) => void;
+  /** A stool was tapped. */
+  onSeat?: (seat: Seat) => void;
+}
+
+/** The whole static pub. */
+export function PubRoom({ onFloor, onSeat }: PubRoomProps) {
   const { floor, room, lamps } = useMemo(() => ({ floor: bakeFloor(), room: bakeRoom(), lamps: bakeLamps() }), []);
   const sign = usePainted(drawSign);
   const view = usePainted(drawWindow);
   const telly = usePainted(drawIdleTelly);
+
+  const glow = useMemo(
+    () => new THREE.SpriteMaterial({ map: drawGlow(), blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55 }),
+    [],
+  );
 
   const tap = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
@@ -128,10 +149,25 @@ export function PubRoom({ onFloor }: { onFloor?: (x: number, z: number) => void 
         <planeGeometry args={[TELLY.width, TELLY.height]} />
         <meshBasicMaterial map={telly} />
       </mesh>
-      <mesh position={[0, 0.12, 0]} rotation={[-Math.PI / 2, 0, 0]} onClick={tap}>
+      <mesh position={[0, 0.12, 0]} rotation={[-Math.PI / 2, 0, 0]} visible={false} onClick={tap}>
         <planeGeometry args={[ROOM.halfWidth * 2, ROOM.halfDepth * 2]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
       </mesh>
+      {SEATS.map((seat) => (
+        <mesh
+          key={`${seat.x},${seat.z}`}
+          visible={false}
+          position={[seat.x, 0.5, seat.z]}
+          onClick={(event) => {
+            event.stopPropagation();
+            onSeat?.(seat);
+          }}
+        >
+          <cylinderGeometry args={[0.4, 0.4, 1, 12]} />
+        </mesh>
+      ))}
+      {LAMPS.map(({ x, z }) => (
+        <sprite key={`${x},${z}`} material={glow} position={[x, LAMP_HEIGHT - 0.12, z]} scale={1.7} />
+      ))}
     </group>
   );
 }

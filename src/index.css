@@ -19,10 +19,6 @@ body,
   height: 100%;
 }
 
-body {
-  background: #000;
-}
-
 /* Touch handling, project-wide. See docs/RESPONSIVE.md. */
 
 canvas {

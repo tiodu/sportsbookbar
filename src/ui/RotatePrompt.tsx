@@ -12,8 +12,8 @@ const overlayStyle: CSSProperties = {
   justifyContent: "center",
   gap: 24,
   padding: 24,
-  background: COLORS.void,
-  color: COLORS.cream,
+  background: COLORS.backdrop,
+  color: COLORS.foam,
   fontFamily: FONT_BODY,
   textAlign: "center",
 };
@@ -58,18 +58,18 @@ function RotateIcon() {
         width="24"
         height="40"
         rx="4"
-        stroke={COLORS.cream}
+        stroke={COLORS.foam}
         strokeWidth="3"
       />
       <path
         d="M46 40a18 18 0 1 1 -6 -26"
-        stroke={COLORS.gold}
+        stroke={COLORS.brassGold}
         strokeWidth="3"
         strokeLinecap="round"
       />
       <path
         d="M40 10l6 4l-4 6"
-        stroke={COLORS.gold}
+        stroke={COLORS.brassGold}
         strokeWidth="3"
         strokeLinecap="round"
         strokeLinejoin="round"
