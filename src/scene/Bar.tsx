@@ -6,6 +6,7 @@ import { Telly } from "./Telly";
 import { Bartender } from "./Bartender";
 import { Patron } from "./Patron";
 import { Player } from "./Player";
+import type { Speaker } from "./banter";
 import { AvatarInstances } from "./avatarInstances";
 import {
   TABLE_POSITIONS,
@@ -20,25 +21,49 @@ import { BRASS, COUNTER_TOP, WOOD } from "./materials";
 // Temporary until wired to real match state in Phase 1. Placeholder
 // pub-voice flavour lines only — not tied to any actual bet, odds or
 // match yet.
-const PATRON_LINES: readonly (readonly string[])[] = [
-  [
-    "Grand stretch in the evenings.",
-    "This stool's got my name on it. Not literally. Yet.",
-    "I'll have what he's regretting.",
-  ],
-  [
-    "Quiet one tonight.",
-    "Careful with that door, it bites.",
-    "I've been coming here since it was somewhere else.",
-  ],
-  [
-    "Is the big screen working yet?",
-    "I'll just have the one. Historically inaccurate, but I'll have the one.",
-    "Whoever's playing, I hope it's soon.",
-  ],
+const PATRONS: readonly {
+  /** Index into TABLE_POSITIONS. */
+  table: number;
+  /** From the table's centre: clear of table and stools for the whole wander. */
+  offset: readonly [number, number];
+  color: string;
+  speaker: Speaker;
+  lines: readonly string[];
+}[] = [
+  {
+    table: 0,
+    offset: [-1.5, 0],
+    color: COLORS.gold,
+    speaker: "patron0",
+    lines: [
+      "Grand stretch in the evenings.",
+      "This stool's got my name on it. Not literally. Yet.",
+      "I'll have what he's regretting.",
+    ],
+  },
+  {
+    table: 1,
+    offset: [-1.5, 0],
+    color: COLORS.shamrock,
+    speaker: "patron1",
+    lines: [
+      "Quiet one tonight.",
+      "Careful with that door, it bites.",
+      "I've been coming here since it was somewhere else.",
+    ],
+  },
+  {
+    table: 2,
+    offset: [0.8, -1.39],
+    color: COLORS.brass,
+    speaker: "patron2",
+    lines: [
+      "Is the big screen working yet?",
+      "I'll just have the one. Historically inaccurate, but I'll have the one.",
+      "Whoever's playing, I hope it's soon.",
+    ],
+  },
 ];
-
-const PATRON_COLORS = [COLORS.gold, COLORS.shamrock, COLORS.brass] as const;
 
 /**
  * The room. Floor, walls, counter, tables, screen placeholder, door,
@@ -82,17 +107,19 @@ export const Bar = forwardRef<THREE.Group, object>(function Bar(_props, fixedCon
           shouldn't perturb the camera fit above. */}
       <AvatarInstances>
         <Bartender basePosition={[-5, -5.5]} />
-        {TABLE_POSITIONS.map((pos, i) => (
-          // i ranges over TABLE_POSITIONS, which is the same length as
-          // PATRON_COLORS and PATRON_LINES, so both indices are always in range.
-          <Patron
-            key={i}
-            basePosition={pos}
-            color={PATRON_COLORS[i]!}
-            phase={i * 2.1}
-            lines={PATRON_LINES[i]!}
-          />
-        ))}
+        {PATRONS.map(({ table, offset, color, speaker, lines }, i) => {
+          const [x, z] = TABLE_POSITIONS[table]!;
+          return (
+            <Patron
+              key={speaker}
+              basePosition={[x + offset[0], z + offset[1]]}
+              color={color}
+              phase={i * 2.1}
+              speaker={speaker}
+              lines={lines}
+            />
+          );
+        })}
 
         {/* Player */}
         <Player />
