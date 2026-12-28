@@ -36,6 +36,29 @@ Token: crt, hex #35E0D6, use: live match information only.
 Token: arcade, hex #B44BFF, use: the casino machine, and nothing else.
 Token: alert, hex #E07050, use: errors, insufficient balance.
 
+Characters, small props and light.
+
+Token: blobCoral, hex #FF7F6B, use: player body.
+Token: blobPeach, hex #F6CFA2, use: Mossy body.
+Token: blobApricot, hex #F2A55C, use: Deco body.
+Token: blobSand, hex #E8C8A8, use: Bridie body.
+Token: blobLilac, hex #B9B2F5, use: Fitz body.
+Token: cheek, hex #FF8F7A, use: cheeks.
+Token: eyeShine, hex #FFFFFF, use: eye highlight only.
+Token: capGrey, hex #6B6F78, use: Mossy cap.
+Token: hairSilver, hex #DCD6E6, use: Bridie hair, Mossy moustache.
+Token: leaf, hex #46A878, use: plant, light rug centre.
+Token: stoutBrown, hex #4A2413, use: stout in a pint.
+Token: machinePurple, hex #5C2F86, use: casino machine body, with arcade.
+Token: tellyFrame, hex #2B2536, use: telly surround.
+Token: skyBlue, hex #7CC8EE, use: evening sky through the window, top.
+Token: skyGold, hex #FFD58A, use: evening sky, horizon.
+Token: skyline, hex #6FA7A0, use: rooftops through the window.
+Token: keyLight, hex #FFF0D2, use: key light. Never a surface colour.
+Token: fillSky, hex #FFF4E0, use: hemisphere light, upper. Never a surface colour.
+Token: fillGround, hex #C98A6A, use: hemisphere light, lower. Never a surface colour.
+Token: lampGlow, hex #FFB65C, use: pendant light. Never a surface colour.
+
 Teal means live match information. It never colours wood or walls, beyond a faint spill directly under the telly. Club colours are the twelve in the league spec, on kit, scarves, crests, bunting, confetti and scoreboards.
 
 The older dark tokens stay in tokens.ts only until the room is rebuilt in this style, then they are deleted. Use none of them in new work.

@@ -56,6 +56,28 @@ export const COLORS = {
   ink: "#3A2030", // outlines and text. Never pure black.
   screenNavy: "#142436", // scoreboard and behind data.
   pitch: "#37C872", // the pitch on the telly.
+
+  // Characters, small props and light.
+  blobCoral: "#FF7F6B", // player body
+  blobPeach: "#F6CFA2", // Mossy body
+  blobApricot: "#F2A55C", // Deco body
+  blobSand: "#E8C8A8", // Bridie body
+  blobLilac: "#B9B2F5", // Fitz body
+  cheek: "#FF8F7A", // cheeks
+  eyeShine: "#FFFFFF", // eye highlight only
+  capGrey: "#6B6F78", // Mossy cap
+  hairSilver: "#DCD6E6", // Bridie hair, Mossy moustache
+  leaf: "#46A878", // plant, light rug centre
+  stoutBrown: "#4A2413", // stout in a pint
+  machinePurple: "#5C2F86", // casino machine body, with arcade
+  tellyFrame: "#2B2536", // telly surround
+  skyBlue: "#7CC8EE", // evening sky through the window, top
+  skyGold: "#FFD58A", // evening sky, horizon
+  skyline: "#6FA7A0", // rooftops through the window
+  keyLight: "#FFF0D2", // key light. Never a surface colour
+  fillSky: "#FFF4E0", // hemisphere light, upper. Never a surface colour
+  fillGround: "#C98A6A", // hemisphere light, lower. Never a surface colour
+  lampGlow: "#FFB65C", // pendant light. Never a surface colour
 } as const;
 
 export type ColorToken = keyof typeof COLORS;
