@@ -13,7 +13,7 @@ The sign itself, seen through the window and repeated on the wall inside, is a h
 
 ## Mossy
 
-The landlord. Not a bartender NPC, a character.
+The landlord, and the bartender in the demo. Not a bartender NPC, a character.
 
 Mossy, short for Maurice, and nobody has called him Maurice since 1987. Sixties. Spent nineteen years as a clerk in a bookmaker's on the north side before he got out and bought the pub with what he describes as the only money he ever took off the business.
 

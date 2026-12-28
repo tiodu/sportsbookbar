@@ -24,7 +24,7 @@ export const COLORS = {
 
   // Cool side — screens only. cool colours never touch wood.
   crt: "#35E0D6", // telly glow, neon trim, live indicators, odds
-  arcade: "#D63BFF", // the casino machine, and nothing else
+  arcade: "#B44BFF", // the casino machine, and nothing else
   alert: "#E07050", // errors, insufficient balance
 
   // Added per the room's needs, following the art-direction skill's
@@ -34,6 +34,28 @@ export const COLORS = {
   barLamp: "#FF9D3D", // the bar lamp's point light colour. Never a surface colour.
   ambient: "#59422B", // ambient light colour
   plaster: "#4F3A28", // wall plaster. Warm and muted, between mahogany and brass.
+
+  // Approved golden-evening palette. The warm and plaster/light tokens above
+  // are the retired dark look, kept only until the room is rebuilt.
+  honey: "#D08A4C", // counter top, tables, shelves, window frames.
+  timber: "#A35A30", // counter body, rails, shelving.
+  timberDark: "#7A3F24", // table legs, skirting, sign frame.
+  plankLight: "#D4975A", // floor planks.
+  plankMid: "#C98A4E", // floor planks.
+  plankDark: "#BD7C43", // floor planks.
+  plankGap: "#7D4A28", // floor base showing between planks.
+  wallCream: "#F4D9A6", // upper walls, panels.
+  wallCap: "#FBE9C6", // tops of the cutaway walls.
+  foam: "#FFF3DA", // pint heads, scarf stripes, interface panels, text on dark.
+  pubGreen: "#2F8F63", // wall panels, rug, Mossy's apron.
+  pubGreenDark: "#1F6B4B", // panelling behind, lampshades, sign field.
+  backdrop: "#17453A", // everything outside the room.
+  stoolRed: "#D9483B", // bar stools, rug edge, plant pot.
+  brassGold: "#FFC94D", // wins, the selected choice, sign lettering, player ring.
+  tapBrass: "#F2B63C", // taps, foot rail, fittings.
+  ink: "#3A2030", // outlines and text. Never pure black.
+  screenNavy: "#142436", // scoreboard and behind data.
+  pitch: "#37C872", // the pitch on the telly.
 } as const;
 
 export type ColorToken = keyof typeof COLORS;

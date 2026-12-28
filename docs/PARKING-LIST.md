@@ -10,4 +10,3 @@ Good ideas that do not serve the demo script. Captured so they stop taking up ro
 - Multiple seasons with promotion and relegation
 - Mobile build
 - Fantasy game built on the league engine
-- Bartender with a name, a backstory and a mood

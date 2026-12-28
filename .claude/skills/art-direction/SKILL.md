@@ -5,60 +5,70 @@ description: Palette, lighting rig, typography and material rules for Sportsbook
 
 # SportsbookBar art direction
 
-The room is a small Irish pub at night, lit by lamps, with one cold screen in the corner. Everything follows from that sentence.
+A toy pub you want to pick up. Chunky, bright and friendly, in the spirit of Archero 2, on a golden evening. Approved by the owner on 28 December 2026.
+
+Visual reference, with renders of the room, cast, interface and goal moment: https://claude.ai/artifact/3HuVbYviEUBUtQtF2aNoGA. Its scene.js file is the test scene the renders came from. It is a reference for shapes, colours and light, not code to ship: it uses about 510 draw calls against a budget of 120.
+
+Take the feel of Archero 2, never its characters, props, icons or interface art. Everything here is original.
 
 ## Palette
 
-Warm side. This is 90% of what you see.
-
-Token: void, hex #0D0906, use: background, fog, outside the room.
-Token: stout, hex #17100B, use: deepest wood, trim, skirting.
-Token: oak, hex #2F1C10, use: floor.
-Token: mahogany, hex #3B2418, use: counter, tables, doors.
-Token: brass, hex #B3803F, use: foot rail, taps, fittings, hardware.
-Token: lamp, hex #FFB35C, use: point light colour. Never a surface colour.
-Token: cream, hex #F5E9D6, use: body text, pint heads, bartender blob.
-Token: shamrock, hex #1D4D33, use: rug, pub sign field. Used sparingly.
-Token: gold, hex #E9C46A, use: signage lettering, headings, win states.
-
-Cool side. Screens only.
-
-Token: crt, hex #35E0D6, use: telly glow, neon trim, live indicators, odds.
-Token: arcade, hex #D63BFF, use: the casino machine, and nothing else.
+Token: honey, hex #D08A4C, use: counter top, tables, shelves, window frames.
+Token: timber, hex #A35A30, use: counter body, rails, shelving.
+Token: timberDark, hex #7A3F24, use: table legs, skirting, sign frame.
+Token: plankLight, hex #D4975A, use: floor planks.
+Token: plankMid, hex #C98A4E, use: floor planks.
+Token: plankDark, hex #BD7C43, use: floor planks.
+Token: plankGap, hex #7D4A28, use: floor base showing between planks.
+Token: wallCream, hex #F4D9A6, use: upper walls, panels.
+Token: wallCap, hex #FBE9C6, use: tops of the cutaway walls.
+Token: foam, hex #FFF3DA, use: pint heads, scarf stripes, interface panels, text on dark.
+Token: pubGreen, hex #2F8F63, use: wall panels, rug, Mossy's apron.
+Token: pubGreenDark, hex #1F6B4B, use: panelling behind, lampshades, sign field.
+Token: backdrop, hex #17453A, use: everything outside the room.
+Token: stoolRed, hex #D9483B, use: bar stools, rug edge, plant pot.
+Token: brassGold, hex #FFC94D, use: wins, the selected choice, sign lettering, player ring.
+Token: tapBrass, hex #F2B63C, use: taps, foot rail, fittings.
+Token: ink, hex #3A2030, use: outlines and text. Never pure black.
+Token: screenNavy, hex #142436, use: scoreboard and behind data.
+Token: pitch, hex #37C872, use: the pitch on the telly.
+Token: crt, hex #35E0D6, use: live match information only.
+Token: arcade, hex #B44BFF, use: the casino machine, and nothing else.
 Token: alert, hex #E07050, use: errors, insufficient balance.
 
-The rule that holds the whole thing together: cool colours never touch wood. crt appears on screens, screen light spill, and screen-derived UI. If teal is landing on a table, the scene is broken. That single constraint is why the room reads as cohesive rather than as a colour palette applied to objects.
+Teal means live match information. It never colours wood or walls, beyond a faint spill directly under the telly. Club colours are the twelve in the league spec, on kit, scarves, crests, bunting, confetti and scoreboards.
 
-Club colours are the twelve in the league spec. They appear on kit, crests, scarves and scoreboards. They do not appear on architecture.
+The older dark tokens stay in tokens.ts only until the room is rebuilt in this style, then they are deleted. Use none of them in new work.
 
-## Lighting rig
+## Shape
 
-Three warm point lights plus one cold. Values are the baseline, tuned in scene.
+Everything is chunky: thick forms, rounded corners, oversized props. Nothing thin or sharp. The room is a small cutaway with thick wall tops, fuller than it is large.
 
-Main pendant: colour lamp, position (0, 5.5, 1.5), intensity 1.05, distance 30, casts shadow yes.
-Bar lamp: colour #FF9D3D, position (-5.5, 3.9, -1.5), intensity 0.90, distance 12, casts shadow no.
-Snug lamp: colour lamp, position (4, 3.9, 1), intensity 0.85, distance 12, casts shadow no.
-Screen spill: colour crt, position (1.5, 2.8, -5.3), intensity 0.55, distance 9, casts shadow no.
+## Shading and light
 
-Ambient sits at #59422B, 0.95. One shadow caster only, for budget.
+MeshToonMaterial with a soft four-step ramp. No image textures on the room. Nothing shiny except brass.
 
-Goal pulse: warm lights ramp to 1.85x over 120ms, decay over 1.4s. Screen spill ramps to 2.4x. This is the room reacting, and it is the single most important piece of lighting in the product.
+One warm key light casts the shadows, with a bright warm hemisphere fill and small warm pools under the pendant lamps. Shadows are soft and brown, never black. Tune values by eye against the reference renders.
 
-Materials are MeshStandardMaterial. Wood sits at roughness 0.85, metalness 0.05. Brass at 0.35 and 0.7. Screens are emissive and unlit. Nothing is glossy except brass and the counter top, because a pub at night is matte.
+Goal pulse: warm lights rise fast, over about 120ms, and settle over 1.4s.
 
-## Skeuomorphic room, flat screens
+## Outlines
 
-The product mixes two treatments, and the boundary between them is the same boundary as the palette rule above. This is not a coincidence, it is the design.
+Dark plum outline (ink) on characters and on things that matter: counter, telly, tables, stools, taps, pints, casino machine. Floor, walls and background props have none. Keep it even in thickness on screen, and check it at phone size.
 
-The room is skeuomorphic. Wood has grain. Brass is worn brighter where hands touch it. The counter has ring marks. Light falls off realistically and casts real shadows. Materials behave like materials. Everything physical in the bar is trying to convince you it exists.
+## Characters
 
-Every screen is flat. The telly, the bar screen, the casino machine, and all UI over the top of them. Solid fills, no gradients, no bevels, no drop shadows, no glass, no inner glow. Hard geometric shapes, generous spacing, one weight of line. Broadcast graphics, not skeuomorphic panels.
+One rounded body, big face, two eyes with a highlight, pink cheeks, stub hands and feet, and one strong accessory each.
 
-So: warm, textured, lit, and physical below the screen line. Cool, flat, and graphic above it. A gradient on a bet slip breaks the rule as surely as teal on a table does.
+- Player: chosen club's scarf and a gold ring on the floor.
+- Mossy: the bartender. Flat cap, moustache, green apron. He stands high enough to be seen over the counter.
+- Deco: Leo United scarf, spiky hair.
+- Bridie: Capricorn County scarf, grey bun, gold glasses, red wool.
+- Fitz: Pisces Harps scarf, purple bobble hat.
 
-The reason this works rather than reading as inconsistent is that it is true. In a real pub, the room is made of matter and the screen is made of pixels, and your eye already knows the difference. The design is not mixing two styles, it is respecting one boundary that already exists.
+## Interface
 
-One deliberate exception: the pub sign, the framed pictures, and the beer taps are allowed more painterly detail than anything else in the room. Craft concentrates where a real publican's would.
+Flat solid fills, thick ink borders, large rounded corners. Buttons have a solid darker lower edge and press down when tapped. No gradients, glass or blurred shadows. The telly uses the same flat broadcast style on screenNavy.
 
 ## Typography
 
@@ -70,13 +80,13 @@ Three faces, hard limit. The display face is the risk in this palette and it onl
 
 ## Composition
 
-Camera is fixed orthographic isometric. No rotation, no zoom in v1. Everything is designed for one viewing angle, so detail goes on the faces that camera sees and nowhere else.
+Camera is a fixed orthographic isometric. No rotation, no zoom in v1. The room fills the frame, and nothing crops at any supported size.
 
-The telly is the visual anchor of the composition. It should be the brightest thing in frame at all times and the eye should land on it within the first second of the demo.
+The telly is large and always lit. It is the first thing the eye lands on, and the score must be readable on a projector.
 
 ## Motion
 
-Blobs squash and stretch. Nothing eases linearly. Celebrations are short and loud rather than long and gentle. UI transitions are 120 to 200ms. Respect prefers-reduced-motion by cutting particles and light pulses, not by cutting the game.
+Blobs squash and stretch. Nothing eases linearly. Celebrations are short and loud. On a goal, only the scoring club's fans jump. The player's own win is bigger: everyone turns to them. UI transitions are 120 to 200ms. Respect prefers-reduced-motion by cutting particles and light pulses, not by cutting the game.
 
 ## Output
 

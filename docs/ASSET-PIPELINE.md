@@ -16,6 +16,8 @@ Generate in the build. No files, no image model, no licensing question.
 
 If it can be drawn from a colour, a glyph and a shape, it gets drawn from a colour, a glyph and a shape. Twelve consistent crests beat twelve interesting ones.
 
+> Superseded in part, December 2026: the approved style uses no image textures on the room, so wood grain, plaster and rug textures below are no longer needed. Framed pictures and sponsor artwork still are.
+
 ## Image generation, genuinely needed
 
 Five things. All of them are surfaces, not objects.
