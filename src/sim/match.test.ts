@@ -6,7 +6,9 @@ import {
   createMatch,
   tick,
 } from "./match";
-import { TEAMS_BY_ID } from "./teams";
+import { MAX_PRICE } from "./odds";
+import { generateFixtures } from "./season";
+import { TEAMS, TEAMS_BY_ID } from "./teams";
 import { mulberry32 } from "./rng";
 
 const home = TEAMS_BY_ID.ARI;
@@ -66,22 +68,93 @@ describe("tick", () => {
     expect(a).toEqual(b);
   });
 
-  it("fires halfTime with minute clamped to 45, and fullTime with minute clamped to 90", () => {
-    // Budgets include the kickoff phase's own ticks (it runs before
-    // firstHalf even starts advancing the match clock), plus a margin.
-    const KICKOFF_TICKS = 30; // 3s / 0.1s
-    const HALF_TICKS = Math.ceil(45 / 0.075); // 600
-    const HALF_TIME_TICKS = 150; // 15s / 0.1s
+  it("fires exactly one halfTime event at 45 and one fullTime event at 90", () => {
+    const state = runTicks(3000, 7);
+    expect(state.events.filter((e) => e.type === "halfTime")).toEqual([
+      { type: "halfTime", minute: 45 },
+    ]);
+    expect(state.events.filter((e) => e.type === "fullTime")).toEqual([
+      { type: "fullTime", minute: 90 },
+    ]);
+  });
 
-    const ticksToHalfway = KICKOFF_TICKS + HALF_TICKS + 50;
-    const atHalf = runTicks(ticksToHalfway, 7);
-    expect(atHalf.phase === "halfTime" || atHalf.phase === "secondHalf").toBe(true);
-    expect(atHalf.minute).toBe(45);
+  it("plays 90 minutes in exactly 120 real seconds, with no float-drift tick", () => {
+    const rng = mulberry32(1);
+    let state = createMatch(1, home, away, 1.0, 1.0);
+    let playTicks = 0;
+    while (state.phase !== "fullTime") {
+      if (state.phase === "firstHalf" || state.phase === "secondHalf") playTicks += 1;
+      state = tick(state, rng);
+    }
+    expect(playTicks).toBe(1200);
+  });
 
-    const ticksToFull = KICKOFF_TICKS + HALF_TICKS + HALF_TIME_TICKS + HALF_TICKS + 50;
-    const atFull = runTicks(ticksToFull, 7);
-    expect(atFull.minute).toBe(90);
-    expect(atFull.events.some((e) => e.type === "fullTime")).toBe(true);
+  it("reprices on a red card, against the side sent off", () => {
+    const script = [
+      { minute: 20, event: { type: "card", minute: 20, team: "home", colour: "red" } },
+    ] as const;
+    const rng = mulberry32(3);
+    let state = createMatch(1, home, away, 1.0, 1.0);
+    const before = state.liveOdds;
+    while (state.sentOff.home === 0) {
+      expect(state.liveOdds).toBe(before); // nothing else has moved the price
+      state = tick(state, rng, { script });
+    }
+    expect(state.phase).toBe("firstHalf");
+    expect(state.liveOdds.matchWinner.home!).toBeGreaterThan(before.matchWinner.home!);
+    expect(state.liveOdds.matchWinner.away!).toBeLessThan(before.matchWinner.away!);
+  });
+
+  it("only ever holds sane or suspended prices, and suspends everything at full time", () => {
+    for (let seed = 0; seed < 100; seed++) {
+      const rng = mulberry32(seed);
+      let state = createMatch(seed, home, away, 1.0, 1.0);
+      let checked: typeof state.liveOdds | null = null;
+      while (state.phase !== "fullTime") {
+        state = tick(state, rng);
+        if (state.liveOdds === checked) continue;
+        checked = state.liveOdds;
+        for (const market of Object.values(checked)) {
+          for (const price of Object.values(market) as (number | null)[]) {
+            if (price !== null && !(price > 1 && price <= MAX_PRICE)) {
+              throw new Error(`seed ${seed}, minute ${state.minute}: price ${price}`);
+            }
+          }
+        }
+      }
+      expect(state.liveOdds).toEqual({
+        matchWinner: { home: null, draw: null, away: null },
+        overUnder: { over: null, under: null },
+        btts: { yes: null, no: null },
+      });
+    }
+  });
+
+  it("keeps cards and reds in the spec's range, with Scorpio City the dirtiest", () => {
+    const rng = mulberry32(11);
+    const cards = new Map(TEAMS.map((t) => [t.id, 0]));
+    let matches = 0;
+    let reds = 0;
+    for (let season = 0; season < 20; season++) {
+      for (const fixture of generateFixtures(TEAMS.map((t) => t.id))) {
+        let state = createMatch(1, TEAMS_BY_ID[fixture.home], TEAMS_BY_ID[fixture.away], 1, 1);
+        while (state.phase !== "fullTime") state = tick(state, rng);
+        matches += 1;
+        for (const event of state.events) {
+          if (event.type !== "card") continue;
+          const id = event.team === "home" ? fixture.home : fixture.away;
+          cards.set(id, cards.get(id)! + 1);
+          if (event.colour === "red") reds += 1;
+        }
+      }
+    }
+    const total = [...cards.values()].reduce((a, b) => a + b, 0);
+    expect(total / matches).toBeGreaterThan(3);
+    expect(total / matches).toBeLessThan(5);
+    expect(reds / matches).toBeGreaterThan(0.1);
+    expect(reds / matches).toBeLessThan(0.25);
+    const others = [...cards].filter(([id]) => id !== "SCO").map(([, n]) => n);
+    expect(cards.get("SCO")!).toBeGreaterThan(Math.max(...others) * 1.25);
   });
 
   it("respects the fixed 10Hz tick rate constant", () => {

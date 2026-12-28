@@ -18,7 +18,7 @@ export function Telly({ position }: TellyProps) {
         <planeGeometry args={[2.6, 1.5]} />
         <meshBasicMaterial color={COLORS.void} />
       </mesh>
-      <Html center style={{ pointerEvents: "none" }}>
+      <Html center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
         <div
           style={{
             fontFamily: FONT_CONDENSED,

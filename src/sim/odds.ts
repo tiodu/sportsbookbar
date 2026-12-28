@@ -6,18 +6,9 @@
 
 import type { Rng } from "./rng";
 
-// The league spec gives 1.35 here ("leagueAvgGoals equals 1.35 per team
-// per match"). Implemented exactly as specified — this formula, this
-// home advantage, and the individual clubs' attack/defence values
-// unchanged — that literal 1.35 produces a league-wide mean of ~3.04
-// goals/match (confirmed via npm run sim:verify), just outside the
-// spec's own calibration target of [2.4, 3.0]: the real spread of club
-// ratings plus home advantage pushes the realised average above the
-// "1.35 per team" the constant is named for. Since mean goals scales
-// exactly linearly in this one constant, it's tuned down here — leaving
-// every club's identity (attack/defence/colour/character line) and the
-// home advantage figure untouched — to land mid-range instead of right
-// at the boundary.
+// 1.22 rather than a rounder 1.35: the spread of club ratings plus home
+// advantage lifts the realised average, and 1.35 came out at ~3.04 goals a
+// match, over the calibration ceiling of 3.0 in docs/LEAGUE-SPEC.md.
 export const LEAGUE_AVG_GOALS = 1.22;
 export const HOME_ADVANTAGE = 1.15;
 export const OVERROUND = 1.06;
@@ -158,16 +149,21 @@ export function overUnderProbabilities(
   currentTotalGoals = 0,
   line: number = OVER_UNDER_LINE,
 ): OverUnderProbabilities {
-  let over = 0;
+  if (currentTotalGoals > line) {
+    return { over: 1, under: 0 };
+  }
+  // Sum the under side: it is a handful of low-score cells, so the
+  // matrix's truncation at MAX_GOALS never touches it.
+  let under = 0;
   const maxGoals = matrix.length - 1;
   for (let h = 0; h <= maxGoals; h++) {
     for (let a = 0; a <= maxGoals; a++) {
-      if (currentTotalGoals + h + a > line) {
-        over += cell(matrix, h, a);
+      if (currentTotalGoals + h + a <= line) {
+        under += cell(matrix, h, a);
       }
     }
   }
-  return { over, under: 1 - over };
+  return { over: 1 - under, under };
 }
 
 export interface BttsProbabilities {
@@ -201,16 +197,25 @@ export function fairOdds(probability: number): number {
   return probability > 0 ? 1 / probability : Infinity;
 }
 
-export function pricedOdds(probability: number): number {
-  const fair = fairOdds(probability);
-  if (!Number.isFinite(fair)) return Infinity;
-  return Math.round((fair / OVERROUND) * 100) / 100;
+/**
+ * A decimal price, or null when the selection is suspended: decided, or so
+ * near-certain either way that no sane price exists. Consumers must handle
+ * null, so a UI cannot show or accept a bet on a suspended selection.
+ */
+export type Price = number | null;
+
+/** Longest price offered. Anything longer is suspended. */
+export const MAX_PRICE = 501;
+
+export function pricedOdds(probability: number): Price {
+  const price = Math.round((fairOdds(probability) / OVERROUND) * 100) / 100;
+  return price > 1 && price <= MAX_PRICE ? price : null;
 }
 
 export interface MatchWinnerPrices {
-  home: number;
-  draw: number;
-  away: number;
+  home: Price;
+  draw: Price;
+  away: Price;
 }
 
 export function priceMatchWinner(
@@ -223,8 +228,8 @@ export function priceMatchWinner(
 }
 
 export interface OverUnderPrices {
-  over: number;
-  under: number;
+  over: Price;
+  under: Price;
 }
 
 export function priceOverUnder(
@@ -237,8 +242,8 @@ export function priceOverUnder(
 }
 
 export interface BttsPrices {
-  yes: number;
-  no: number;
+  yes: Price;
+  no: Price;
 }
 
 export function priceBtts(
@@ -257,12 +262,9 @@ export interface ScoreSample {
 
 /**
  * Samples a final score directly from the score matrix (inverse-CDF over
- * its cells), so simulated outcomes are drawn from exactly the same
- * distribution the odds are priced from. This is what makes the
- * calibration check in docs/LEAGUE-SPEC.md ("implied probability from
- * priced odds tracks realised outcome frequency") a meaningful,
- * self-consistent test rather than two independently-coded models that
- * could drift apart.
+ * its cells): the quick sim's shortcut for a whole match. Because scores
+ * come from the same matrix as the probabilities, comparing the two says
+ * nothing about pricing; scripts/sim-verify.ts plays the live engine for that.
  */
 export function sampleScoreFromMatrix(rng: Rng, matrix: ScoreMatrix): ScoreSample {
   const draw = rng();

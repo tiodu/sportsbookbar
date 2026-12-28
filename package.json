@@ -13,6 +13,9 @@
     "sim:verify": "tsx scripts/sim-verify.ts"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@fontsource/bevan": "^6.0.1",
+    "@fontsource/karla": "^6.0.0",
     "@react-three/drei": "^9.114.3",
     "@react-three/fiber": "^8.17.10",
     "howler": "^2.2.4",

@@ -15,6 +15,7 @@ export {
   HOME_ADVANTAGE,
   OVERROUND,
   MAX_GOALS,
+  MAX_PRICE,
   OVER_UNDER_LINE,
   poissonPmf,
   computeRate,
@@ -32,6 +33,7 @@ export {
   sampleScoreFromMatrix,
 } from "./odds";
 export type {
+  Price,
   ScoreMatrix,
   MatchLambdas,
   MatchWinnerProbabilities,
@@ -52,7 +54,14 @@ export type {
   SeasonResult,
 } from "./season";
 
-export { computeNearMissRates, computeCardRate, rollTickEvents } from "./events";
+export {
+  RED_CARD_LAMBDA_FACTOR,
+  RED_CARD_SHARE,
+  computeNearMissRates,
+  computeCardRate,
+  expectedRedCardFactor,
+  rollTickEvents,
+} from "./events";
 export type {
   EventType,
   Side,
@@ -70,12 +79,21 @@ export type {
 export {
   createMatch,
   tick,
+  DEFAULT_TIMING,
   TICK_SECONDS,
   MATCH_MINUTES_PER_TICK,
   HALF_LENGTH_MINUTES,
   AD_BREAK_DURATION_SECONDS,
 } from "./match";
-export type { MatchPhase, MatchState, LiveOdds, ScriptedEvent, SentOff } from "./match";
+export type {
+  MatchPhase,
+  MatchState,
+  MatchTiming,
+  LiveOdds,
+  ScriptedEvent,
+  SentOff,
+  TickOptions,
+} from "./match";
 
 export {
   DEMO_SEED,
@@ -83,7 +101,9 @@ export {
   DEMO_AWAY_TEAM_ID,
   DEMO_FORM_HOME,
   DEMO_FORM_AWAY,
+  DEMO_BACKED_SIDE,
   DEMO_EVENT_SCRIPT,
+  DEMO_TIMING,
   createDemoMatch,
   createDemoRng,
   tickDemoMatch,

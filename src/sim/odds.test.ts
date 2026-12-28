@@ -11,7 +11,9 @@ import {
   matchWinnerProbabilities,
   overUnderProbabilities,
   poissonPmf,
+  priceBtts,
   priceMatchWinner,
+  priceOverUnder,
   pricedOdds,
   sampleScoreFromMatrix,
 } from "./odds";
@@ -136,10 +138,19 @@ describe("pricing", () => {
   it("pricedOdds bakes in the overround, so implied probability from priced odds exceeds the true probability", () => {
     const probability = 0.4;
     const priced = pricedOdds(probability);
-    const impliedFromPriced = 1 / priced;
+    const impliedFromPriced = 1 / priced!;
     expect(impliedFromPriced).toBeGreaterThan(probability);
     // De-vigging (dividing back out by the overround) recovers the true probability.
     expect(impliedFromPriced / OVERROUND).toBeCloseTo(probability, 2);
+  });
+
+  it("suspends decided and near-certain selections instead of pricing them", () => {
+    for (const p of [0, 1, 1 / OVERROUND, 0.95, 1e-6]) expect(pricedOdds(p)).toBeNull();
+    expect(pricedOdds(0.93)).toBe(1.01);
+
+    const matrix = buildScoreMatrix(1, 1);
+    expect(priceOverUnder(matrix, 3)).toEqual({ over: null, under: null });
+    expect(priceBtts(matrix, 1, 1)).toEqual({ yes: null, no: null });
   });
 
   it("priceMatchWinner returns three positive, finite prices", () => {

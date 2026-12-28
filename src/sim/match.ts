@@ -17,6 +17,9 @@ import {
   type OverUnderPrices,
 } from "./odds";
 import {
+  RED_CARD_LAMBDA_FACTOR,
+  RED_CARD_SHARE,
+  applyExpectedRedCards,
   computeCardRate,
   computeNearMissRates,
   rollTickEvents,
@@ -40,20 +43,30 @@ export const TICK_SECONDS = 0.1;
 export const MATCH_MINUTES_PER_TICK = 0.075;
 export const HALF_LENGTH_MINUTES = 45;
 
-// Durations for the phases the architecture doc names but doesn't give
-// timings for (kickoff/halfTime/fullTime/settlement/adBreak). Chosen for
-// a believable presentational pace, not derived from anything in the
-// docs — tune freely without touching the state machine's shape.
-const KICKOFF_DURATION_SECONDS = 3;
-const HALF_TIME_DURATION_SECONDS = 15;
-const FULL_TIME_DURATION_SECONDS = 3;
-const SETTLEMENT_DURATION_SECONDS = 5;
-export const AD_BREAK_DURATION_SECONDS = 20;
+/**
+ * How match time maps onto real time. Pure presentation: it changes how
+ * long a match takes to watch, never its expected goals, cards or prices.
+ */
+export interface MatchTiming {
+  /** Rounded so that a half is a whole number of ticks. */
+  readonly matchMinutesPerTick: number;
+  readonly kickoffSeconds: number;
+  readonly halfTimeSeconds: number;
+  readonly fullTimeSeconds: number;
+  readonly settlementSeconds: number;
+}
 
-// A red card's effect on the sending-off side's lambda "for the
-// remainder" (docs/LEAGUE-SPEC.md doesn't give a magnitude). Applied
-// multiplicatively per card, to goal and near-miss rates.
-const RED_CARD_LAMBDA_FACTOR = 0.75;
+// The pauses aren't given in the architecture doc. Chosen for a
+// believable presentational pace; tune freely.
+export const DEFAULT_TIMING: MatchTiming = {
+  matchMinutesPerTick: MATCH_MINUTES_PER_TICK,
+  kickoffSeconds: 3,
+  halfTimeSeconds: 15,
+  fullTimeSeconds: 3,
+  settlementSeconds: 5,
+};
+
+export const AD_BREAK_DURATION_SECONDS = 20;
 
 function secondsToTicks(seconds: number): number {
   return Math.round(seconds / TICK_SECONDS);
@@ -68,6 +81,15 @@ export interface LiveOdds {
 export interface ScriptedEvent {
   minute: number;
   event: MatchEvent;
+}
+
+export interface TickOptions {
+  /**
+   * Forces specific events at specific minutes. While a script is active,
+   * goals and red cards come only from it (see src/sim/demo.ts).
+   */
+  readonly script?: readonly ScriptedEvent[];
+  readonly timing?: MatchTiming;
 }
 
 export interface SentOff {
@@ -93,18 +115,26 @@ export interface MatchState {
   readonly liveOdds: LiveOdds;
 }
 
-function computeLiveOdds(
-  baseLambdaHome: number,
-  baseLambdaAway: number,
-  sentOff: SentOff,
-  minute: number,
-  homeGoals: number,
-  awayGoals: number,
-): LiveOdds {
-  const effectiveLambdaHome = baseLambdaHome * RED_CARD_LAMBDA_FACTOR ** sentOff.home;
-  const effectiveLambdaAway = baseLambdaAway * RED_CARD_LAMBDA_FACTOR ** sentOff.away;
-  const remHome = remainingLambda(effectiveLambdaHome, minute);
-  const remAway = remainingLambda(effectiveLambdaAway, minute);
+type PricingState = Omit<MatchState, "liveOdds">;
+
+/** Attaches odds priced from the state's own score, clock and red cards. */
+function reprice(state: PricingState): MatchState {
+  return { ...state, liveOdds: computeLiveOdds(state) };
+}
+
+function computeLiveOdds(state: PricingState): LiveOdds {
+  const { home, away, sentOff, minute, homeGoals, awayGoals } = state;
+  const { lambdaHome, lambdaAway } = applyExpectedRedCards(
+    {
+      lambdaHome: state.baseLambdaHome * RED_CARD_LAMBDA_FACTOR ** sentOff.home,
+      lambdaAway: state.baseLambdaAway * RED_CARD_LAMBDA_FACTOR ** sentOff.away,
+    },
+    home,
+    away,
+    HALF_LENGTH_MINUTES * 2 - minute,
+  );
+  const remHome = remainingLambda(lambdaHome, minute);
+  const remAway = remainingLambda(lambdaAway, minute);
   const matrix = buildScoreMatrix(remHome, remAway);
   return {
     matchWinner: priceMatchWinner(matrix, homeGoals, awayGoals),
@@ -130,7 +160,7 @@ export function createMatch(
     formAway,
   );
   const sentOff: SentOff = { home: 0, away: 0 };
-  return {
+  return reprice({
     seed,
     home,
     away,
@@ -145,8 +175,7 @@ export function createMatch(
     awayGoals: 0,
     sentOff,
     events: [],
-    liveOdds: computeLiveOdds(lambdaHome, lambdaAway, sentOff, 0, 0, 0),
-  };
+  });
 }
 
 function effectiveRates(state: MatchState): TickRates {
@@ -167,6 +196,7 @@ function effectiveRates(state: MatchState): TickRates {
     nearMissAway: nearMiss.away * awayMultiplier,
     cardHome: computeCardRate(state.home.id, state.home.defence),
     cardAway: computeCardRate(state.away.id, state.away.defence),
+    redCardShare: RED_CARD_SHARE,
   };
 }
 
@@ -180,96 +210,75 @@ function withEvents(
 function tickPlay(
   state: MatchState,
   rng: Rng,
-  script: readonly ScriptedEvent[] | undefined,
-  halfEndMinute: number,
+  { script, timing = DEFAULT_TIMING }: TickOptions,
+  halfStartMinute: number,
   nextPhase: "halfTime" | "fullTime",
 ): MatchState {
-  const nextMinute = state.minute + MATCH_MINUTES_PER_TICK;
+  // The clock is derived from a tick count, not accumulated, so float drift
+  // can't add a tick to a half.
+  const ticksPerHalf = Math.round(HALF_LENGTH_MINUTES / timing.matchMinutesPerTick);
+  const tickMinutes = HALF_LENGTH_MINUTES / ticksPerHalf;
+  const elapsedTicks = state.phaseElapsedTicks + 1;
+  const halfIsOver = elapsedTicks >= ticksPerHalf;
+  const nextMinute = halfIsOver
+    ? halfStartMinute + HALF_LENGTH_MINUTES
+    : halfStartMinute + elapsedTicks * tickMinutes;
+
   const scripted = script?.filter((s) => s.minute > state.minute && s.minute <= nextMinute) ?? [];
 
-  // Once a script is active, goals are ONLY ever the scripted ones —
-  // otherwise an unscripted random goal on some other tick could still
-  // flip the outcome the script is meant to guarantee (see
-  // src/sim/demo.ts: "the player's bet lands at full time"). Near
-  // misses and cards don't affect the score, so they keep rolling
-  // randomly on every non-scripted tick for texture.
-  const randomRates = script ? { ...effectiveRates(state), goalHome: 0, goalAway: 0 } : effectiveRates(state);
-  const randomEvents = rollTickEvents(rng, state.minute, MATCH_MINUTES_PER_TICK, randomRates);
+  // Once a script is active, goals and red cards are ONLY ever the
+  // scripted ones — otherwise a random one on some other tick could still
+  // flip the outcome the script is meant to guarantee. Near misses and
+  // yellows don't affect the result, so they keep rolling for texture.
+  const rates = effectiveRates(state);
+  const randomRates = script ? { ...rates, goalHome: 0, goalAway: 0, redCardShare: 0 } : rates;
+  const randomEvents = rollTickEvents(rng, state.minute, tickMinutes, randomRates);
   const rolled = [...scripted.map((s) => s.event), ...randomEvents];
 
   let homeGoals = state.homeGoals;
   let awayGoals = state.awayGoals;
   let sentOff = state.sentOff;
-  let scoreChanged = false;
+  let oddsChanged = halfIsOver;
 
   for (const event of rolled) {
     if (event.type === "goal") {
       if (event.team === "home") homeGoals += 1;
       else awayGoals += 1;
-      scoreChanged = true;
+      oddsChanged = true;
     } else if (event.type === "card" && event.colour === "red") {
       sentOff =
         event.team === "home"
           ? { ...sentOff, home: sentOff.home + 1 }
           : { ...sentOff, away: sentOff.away + 1 };
+      oddsChanged = true;
     }
   }
 
-  const events = withEvents(state, rolled);
-
-  if (nextMinute >= halfEndMinute) {
-    const finalMinute = halfEndMinute;
-    const phaseEvents: readonly MatchEvent[] =
-      nextPhase === "fullTime" ? [...events, { type: "fullTime", minute: finalMinute }] : events;
-    return {
-      ...state,
-      minute: finalMinute,
-      homeGoals,
-      awayGoals,
-      sentOff,
-      events: phaseEvents,
-      phase: nextPhase,
-      phaseElapsedTicks: 0,
-      liveOdds: computeLiveOdds(
-        state.baseLambdaHome,
-        state.baseLambdaAway,
-        sentOff,
-        finalMinute,
-        homeGoals,
-        awayGoals,
-      ),
-    };
+  if (halfIsOver) {
+    rolled.push({ type: nextPhase, minute: nextMinute });
   }
 
-  return {
+  const next: MatchState = {
     ...state,
     minute: nextMinute,
     homeGoals,
     awayGoals,
     sentOff,
-    events,
-    liveOdds: scoreChanged
-      ? computeLiveOdds(
-          state.baseLambdaHome,
-          state.baseLambdaAway,
-          sentOff,
-          nextMinute,
-          homeGoals,
-          awayGoals,
-        )
-      : state.liveOdds,
+    events: withEvents(state, rolled),
+    phase: halfIsOver ? nextPhase : state.phase,
+    phaseElapsedTicks: halfIsOver ? 0 : elapsedTicks,
   };
+  return oddsChanged ? reprice(next) : next;
 }
 
 function tickPause(
   state: MatchState,
   durationSeconds: number,
   nextPhase: MatchPhase,
-  extraOnExit: Partial<MatchState> = {},
 ): MatchState {
   const ticksSoFar = state.phaseElapsedTicks + 1;
   if (ticksSoFar >= secondsToTicks(durationSeconds)) {
-    return { ...state, ...extraOnExit, phase: nextPhase, phaseElapsedTicks: 0 };
+    return { ...state, phase: nextPhase, phaseElapsedTicks: 0 };
   }
   return { ...state, phaseElapsedTicks: ticksSoFar };
 }
@@ -280,37 +289,34 @@ function tickPause(
  * `mulberry32(seed)`) — recreating it from the seed each call would
  * replay the same random draws every tick.
  *
- * `script`, if given, forces specific events at specific minutes during
- * play (see src/sim/demo.ts) instead of rolling them randomly for that
- * tick — everything outside the scripted minutes still plays out from
- * `rng` as normal.
+ * `options` must likewise stay the same for the whole match. It carries the
+ * demo's scripted events and time compression; omit it for a normal match.
  */
-export function tick(state: MatchState, rng: Rng, script?: readonly ScriptedEvent[]): MatchState {
+export function tick(state: MatchState, rng: Rng, options: TickOptions = {}): MatchState {
+  const { timing = DEFAULT_TIMING } = options;
   switch (state.phase) {
     case "kickoff": {
       const isEntry = state.phaseElapsedTicks === 0;
       const withKickoffEvent = isEntry
         ? withEvents(state, [{ type: "kickoff", minute: 0 }])
         : state.events;
-      return tickPause({ ...state, events: withKickoffEvent }, KICKOFF_DURATION_SECONDS, "firstHalf");
+      return tickPause({ ...state, events: withKickoffEvent }, timing.kickoffSeconds, "firstHalf");
     }
 
     case "firstHalf":
-      return tickPlay(state, rng, script, HALF_LENGTH_MINUTES, "halfTime");
+      return tickPlay(state, rng, options, 0, "halfTime");
 
     case "halfTime":
-      return tickPause(state, HALF_TIME_DURATION_SECONDS, "secondHalf", {
-        minute: HALF_LENGTH_MINUTES,
-      });
+      return tickPause(state, timing.halfTimeSeconds, "secondHalf");
 
     case "secondHalf":
-      return tickPlay(state, rng, script, HALF_LENGTH_MINUTES * 2, "fullTime");
+      return tickPlay(state, rng, options, HALF_LENGTH_MINUTES, "fullTime");
 
     case "fullTime":
-      return tickPause(state, FULL_TIME_DURATION_SECONDS, "settlement");
+      return tickPause(state, timing.fullTimeSeconds, "settlement");
 
     case "settlement":
-      return tickPause(state, SETTLEMENT_DURATION_SECONDS, "adBreak");
+      return tickPause(state, timing.settlementSeconds, "adBreak");
 
     case "adBreak":
       // Terminal here — starting the next fixture is a season-level

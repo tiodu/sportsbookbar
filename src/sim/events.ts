@@ -5,8 +5,8 @@
 
 import type { Rng } from "./rng";
 import { randInt } from "./rng";
-import type { TeamId } from "./teams";
-import { computeRate } from "./odds";
+import type { Team, TeamId } from "./teams";
+import { computeRate, type MatchLambdas } from "./odds";
 
 export type EventType = "kickoff" | "goal" | "nearMiss" | "card" | "halfTime" | "fullTime";
 export type Side = "home" | "away";
@@ -86,15 +86,49 @@ export function computeNearMissRates(
 // This is a deliberately simple, documented model: a league-average base
 // rate, a mild bump for a weaker defence (more last-ditch fouls), and an
 // explicit multiplier for Scorpio City to realise that specific line.
-const BASE_CARDS_PER_90 = 3.2;
+// Tuned to 3-5 cards and 0.1-0.25 reds per match league-wide.
+const BASE_CARDS_PER_90 = 2;
 const CARD_DEFENCE_WEIGHT = 0.3;
 const SCORPIO_CARD_MULTIPLIER = 1.8;
-const RED_CARD_SHARE = 0.1; // fraction of card events that are red rather than yellow
+/** Fraction of card events that are red rather than yellow. */
+export const RED_CARD_SHARE = 0.04;
+
+/**
+ * A red card's effect on the sent-off side's lambda for the remainder.
+ * Applied multiplicatively per card, to goals and near misses.
+ */
+export const RED_CARD_LAMBDA_FACTOR = 0.75;
 
 export function computeCardRate(teamId: TeamId, defence: number): number {
   const defenceFactor = 1 + (1 - defence) * CARD_DEFENCE_WEIGHT;
   const scorpioFactor = teamId === "SCO" ? SCORPIO_CARD_MULTIPLIER : 1;
   return BASE_CARDS_PER_90 * defenceFactor * scorpioFactor;
+}
+
+/**
+ * The average multiplier that red cards *still to come* will put on a
+ * side's lambda over the next `minutes`. With reds arriving as a Poisson
+ * process of rate r, E[factor^N(t)] = exp(-(1 - factor) * r * t), and this
+ * is the mean of that over the interval. Without it, prices ignore a cost
+ * the engine really charges and overstate goals.
+ */
+export function expectedRedCardFactor(teamId: TeamId, defence: number, minutes: number): number {
+  const redsExpected = (computeCardRate(teamId, defence) * RED_CARD_SHARE * minutes) / 90;
+  const decay = (1 - RED_CARD_LAMBDA_FACTOR) * redsExpected;
+  return decay > 0 ? (1 - Math.exp(-decay)) / decay : 1;
+}
+
+/** Scales a match's lambdas by the red cards still expected in `minutes`. */
+export function applyExpectedRedCards(
+  { lambdaHome, lambdaAway }: MatchLambdas,
+  home: Team,
+  away: Team,
+  minutes: number,
+): MatchLambdas {
+  return {
+    lambdaHome: lambdaHome * expectedRedCardFactor(home.id, home.defence, minutes),
+    lambdaAway: lambdaAway * expectedRedCardFactor(away.id, away.defence, minutes),
+  };
 }
 
 export interface TickRates {
@@ -104,6 +138,8 @@ export interface TickRates {
   nearMissAway: number;
   cardHome: number;
   cardAway: number;
+  /** Fraction of cards that are red. Zero in a scripted match. */
+  redCardShare: number;
 }
 
 function tickProbability(ratePer90: number, tickMinutes: number): number {
@@ -142,7 +178,7 @@ export function rollTickEvents(
       type: "card",
       minute,
       team: "home",
-      colour: rng() < RED_CARD_SHARE ? "red" : "yellow",
+      colour: rng() < rates.redCardShare ? "red" : "yellow",
     });
   }
   if (rng() < tickProbability(rates.cardAway, tickMinutes)) {
@@ -150,7 +186,7 @@ export function rollTickEvents(
       type: "card",
       minute,
       team: "away",
-      colour: rng() < RED_CARD_SHARE ? "red" : "yellow",
+      colour: rng() < rates.redCardShare ? "red" : "yellow",
     });
   }
 
