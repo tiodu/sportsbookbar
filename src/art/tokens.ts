@@ -5,7 +5,7 @@
  * same commit. No colour or font enters the codebase that isn't declared
  * here first (see CLAUDE.md non-negotiable #4).
  *
- * Fonts are loaded via src/art/fonts.css (Google Fonts @import), which
+ * Fonts are self-hosted via src/art/fonts.css (@fontsource packages), which
  * must be imported once at the app root alongside these constants.
  */
 
