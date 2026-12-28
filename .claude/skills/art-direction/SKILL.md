@@ -5,91 +5,102 @@ description: Palette, lighting rig, typography and material rules for Sportsbook
 
 # SportsbookBar art direction
 
-A toy pub you want to pick up. Chunky, bright and friendly, in the spirit of Archero 2, on a golden evening. Approved by the owner on 28 December 2026.
+Painted regulars. Weathered adults in a pub that has been used for a century, painted in lamplight. Approved by the owner on 28 December 2026. It replaces the toy style (too childish for a betting product) and the architect's model (no soul).
 
-Visual reference, with renders of the room, cast, interface and goal moment: https://claude.ai/artifact/3HuVbYviEUBUtQtF2aNoGA. Its scene.js file is the test scene the renders came from. It is a reference for shapes, colours and light, not code to ship: it uses about 510 draw calls against a budget of 120.
+Reference: https://claude.ai/artifact/PQGqmrNKn5XBfRsVkPh9AU, and the portraits and their source in docs/style-test/.
 
-Take the feel of Archero 2, never its characters, props, icons or interface art. Everything here is original.
+Qualities borrowed, never copied: Beryl Cook's warmth, Team Fortress 2's silhouettes, Disco Elysium's worn paint, The Triplets of Belleville's caricature, the humour of Thank Goodness You're Here!.
+
+## The test for everything
+
+Ask of every screen, prop and person: who is this for? If the answer could be a child, change it. Soul comes from age, wear and attitude, never from cuteness.
+
+- Faces: lines, bags, big noses, uneven brows. Everyone looks over 40, except the player, who is clearly an adult. Never big shiny eyes, button noses, blushing smooth cheeks.
+- People you would meet in a real pub. Never animals, mascots or superheroes.
+- Movement has weight: slouch, lean, reluctance. Never hopping, squashing or dancing.
+- Winning is two raised arms and a nod from Mossy. Never coin showers or flashing lights.
+- Losing is stated once. Never "so close", never a nudge to go again.
+- Lamplight, wood and stout. Never candy colours.
 
 ## Palette
 
-Token: honey, hex #D08A4C, use: counter top, tables, shelves, window frames.
-Token: timber, hex #A35A30, use: counter body, rails, shelving.
-Token: timberDark, hex #7A3F24, use: table legs, skirting, sign frame.
-Token: plankLight, hex #D4975A, use: floor planks.
-Token: plankMid, hex #C98A4E, use: floor planks.
-Token: plankDark, hex #BD7C43, use: floor planks.
-Token: plankGap, hex #7D4A28, use: floor base showing between planks.
-Token: wallCream, hex #F4D9A6, use: upper walls, panels.
-Token: wallCap, hex #FBE9C6, use: tops of the cutaway walls.
-Token: foam, hex #FFF3DA, use: pint heads, scarf stripes, interface panels, text on dark.
-Token: pubGreen, hex #2F8F63, use: wall panels, rug, Mossy's apron.
-Token: pubGreenDark, hex #1F6B4B, use: panelling behind, lampshades, sign field.
-Token: backdrop, hex #17453A, use: everything outside the room.
-Token: stoolRed, hex #D9483B, use: bar stools, rug edge, plant pot.
-Token: brassGold, hex #FFC94D, use: wins, the selected choice, sign lettering, player ring.
-Token: tapBrass, hex #F2B63C, use: taps, foot rail, fittings.
-Token: ink, hex #3A2030, use: outlines and text. Never pure black.
-Token: screenNavy, hex #142436, use: scoreboard and behind data.
-Token: pitch, hex #37C872, use: the pitch on the telly.
-Token: crt, hex #35E0D6, use: live match information only.
-Token: arcade, hex #B44BFF, use: the casino machine, and nothing else.
-Token: alert, hex #E07050, use: errors, insufficient balance.
+Token: backdrop, hex #1D0F0A, use: everything outside the room.
+Token: barWood, hex #5C2A16, use: counter, back bar, tables.
+Token: barWoodDark, hex #341810, use: base, shadowed wood, chair frames.
+Token: floorLight, hex #7A5136, use: floorboards.
+Token: floorMid, hex #6B452D, use: floorboards.
+Token: floorDark, hex #5B3925, use: floorboards.
+Token: smokeWall, hex #A8835A, use: upper walls, stained by decades of smoke.
+Token: smokeCap, hex #C9A878, use: cornice, wall edges.
+Token: panelGreen, hex #2F6142, use: panelling, bench, Mossy apron.
+Token: panelGreenDark, hex #1E4430, use: panelling behind, sign field.
+Token: oxblood, hex #6A2A24, use: stools, rug.
+Token: foam, hex #EFDFBD, use: linen, foam, paper, interface panels, text on dark.
+Token: ink, hex #24140E, use: text and buttons. Never pure black.
+Token: brassGold, hex #D9A04A, use: brass, sign lettering, wins, player base.
+Token: stoutBlack, hex #1A0C08, use: pints, boots.
+Token: tweed, hex #5A5148, use: caps, trousers, tape.
+Token: screenNavy, hex #142028, use: scoreboard and behind data.
+Token: pitch, hex #2C7650, use: the match.
+Token: crt, hex #4FC9BD, use: live match information, and the spill of the telly.
+Token: arcade, hex #8A63A8, use: the casino machine, and nothing else.
+Token: alert, hex #D9674A, use: errors, insufficient balance.
 
-Characters, small props and light.
+People, small props and light.
 
-Token: blobCoral, hex #FF7F6B, use: player body.
-Token: blobPeach, hex #F6CFA2, use: Mossy body.
-Token: blobApricot, hex #F2A55C, use: Deco body.
-Token: blobSand, hex #E8C8A8, use: Bridie body.
-Token: blobLilac, hex #B9B2F5, use: Fitz body.
-Token: cheek, hex #FF8F7A, use: cheeks.
-Token: eyeShine, hex #FFFFFF, use: eye highlight only.
-Token: capGrey, hex #6B6F78, use: Mossy cap.
-Token: hairSilver, hex #DCD6E6, use: Bridie hair, Mossy moustache.
-Token: leaf, hex #46A878, use: plant, light rug centre.
-Token: stoutBrown, hex #4A2413, use: stout in a pint.
-Token: machinePurple, hex #5C2F86, use: casino machine body, with arcade.
-Token: tellyFrame, hex #2B2536, use: telly surround.
-Token: skyBlue, hex #7CC8EE, use: evening sky through the window, top.
-Token: skyGold, hex #FFD58A, use: evening sky, horizon.
-Token: skyline, hex #6FA7A0, use: rooftops through the window.
-Token: keyLight, hex #FFF0D2, use: key light. Never a surface colour.
-Token: fillSky, hex #FFF4E0, use: hemisphere light, upper. Never a surface colour.
-Token: fillGround, hex #C98A6A, use: hemisphere light, lower. Never a surface colour.
-Token: lampGlow, hex #FFB65C, use: pendant light. Never a surface colour.
+Token: skinRuddy, hex #C07A56, use: Mossy.
+Token: skinOlive, hex #A96A48, use: Deco.
+Token: skinPale, hex #CF9878, use: Bridie.
+Token: skinSallow, hex #C68A66, use: Fitz.
+Token: skinPlayer, hex #8E583C, use: player.
+Token: noseRed, hex #B8523C, use: noses, cheeks, ears.
+Token: hairWhite, hex #CFC4B2, use: Mossy, Bridie.
+Token: hairDark, hex #2A1710, use: Deco, player.
+Token: hairSandy, hex #7A4E2C, use: Fitz brows.
+Token: shirtLinen, hex #CDBE9E, use: Mossy shirt.
+Token: coatSlate, hex #3A4C58, use: Deco jacket.
+Token: coatCamel, hex #8A5634, use: Bridie coat.
+Token: coatOlive, hex #565E3C, use: Fitz coat.
+Token: coatRust, hex #7E3426, use: player jacket.
+Token: hatPurple, hex #4A3880, use: Fitz hat.
+Token: bottleGreen, hex #2E5A34, use: bottles.
+Token: bottleAmber, hex #94561C, use: bottles.
+Token: bottleRed, hex #6E2018, use: bottles.
+Token: duskHigh, hex #2A3654, use: window, top.
+Token: duskLow, hex #D08A52, use: window, horizon.
+Token: rooftop, hex #231C24, use: window, rooftops.
+Token: lampLight, hex #FFB466, use: lamp light. Never a surface colour.
+Token: keyLight, hex #FFD9A8, use: key light. Never a surface colour.
+Token: fillSky, hex #8C86A8, use: fill light, upper. Never a surface colour.
+Token: fillGround, hex #5A3424, use: fill light, lower. Never a surface colour.
 
-Teal means live match information. It never colours wood or walls, beyond a faint spill directly under the telly. Club colours are the twelve in the league spec, on kit, scarves, crests, bunting, confetti and scoreboards.
+Teal means live match information. The telly may spill it on nearby surfaces. Club colours are the twelve in the league spec, on scarves, crests and scoreboards only.
 
-## Shape
+## Paint
 
-Everything is chunky: thick forms, rounded corners, oversized props. Nothing thin or sharp. The room is a small cutaway with thick wall tops, fuller than it is large.
+Surfaces look brushed: colour breaks up in strokes and light catches unevenly. Matte everywhere except brass, glass and the counter top. No outlines. Shadows are warm brown, never black.
 
-## Shading and light
+## Light
 
-MeshToonMaterial with a soft four-step ramp. No image textures on the room. Nothing shiny except brass.
+Dusk outside, lamps inside. Pools of orange light under the pendants, a low warm key, a dim violet fill, and the telly's cool spill. The telly is the brightest thing in the room.
 
-One warm key light casts the shadows, with a bright warm hemisphere fill and small warm pools under the pendant lamps. Shadows are soft and brown, never black. Tune values by eye against the reference renders.
+## The pub
 
-Goal pulse: warm lights rise fast, over about 120ms, and settle over 1.4s.
+Long bar, big telly, tables, a bench. Everything has been used: ring marks on the counter, a taped stool, a crooked frame, a yellowed team photo.
 
-## Outlines
+## People
 
-Dark plum outline (ink) on characters and on things that matter: counter, telly, tables, stools, taps, pints, casino machine. Floor, walls and background props have none. Keep it even in thickness on screen, and check it at phone size.
+Recognisable by silhouette from across the room.
 
-## Characters
-
-One rounded body, big face, two eyes with a highlight, pink cheeks, stub hands and feet, and one strong accessory each.
-
-- Player: chosen club's scarf and a gold ring on the floor.
-- Mossy: the bartender. Flat cap, moustache, green apron. He stands high enough to be seen over the counter.
-- Deco: Leo United scarf, spiky hair.
-- Bridie: Capricorn County scarf, grey bun, gold glasses, red wool.
-- Fitz: Pisces Harps scarf, purple bobble hat.
+- Mossy: landlord and bartender. Broad, flat cap, white moustache, rolled sleeves, long green apron.
+- Deco: Leo United. Barrel chest, huge dark beard, hand on hip.
+- Bridie: Capricorn County. Small, white bun, gold glasses, camel coat, mouth turned down.
+- Fitz: Pisces Harps. Tall, thin, stooped, olive overcoat, purple hat, worried brows.
+- Player: an adult in their chosen club's scarf, standing on a brass disc.
 
 ## Interface
 
-Flat solid fills, thick ink borders, large rounded corners. Buttons have a solid darker lower edge and press down when tapped. No gradients, glass or blurred shadows. The telly uses the same flat broadcast style on screenNavy.
+Like a printed card: cream paper, ink borders, square corners, plain figures. No bouncing buttons, gradients or glass. Broadcast graphics on the telly are flat, on screenNavy.
 
 ## Typography
 
@@ -103,11 +114,9 @@ Three faces, hard limit. The display face is the risk in this palette and it onl
 
 Camera is a fixed orthographic isometric. No rotation, no zoom in v1. The room fills the frame, and nothing crops at any supported size.
 
-The telly is large and always lit. It is the first thing the eye lands on, and the score must be readable on a projector.
-
 ## Motion
 
-Blobs squash and stretch. Nothing eases linearly. Celebrations are short and loud. On a goal, only the scoring club's fans jump. The player's own win is bigger: everyone turns to them. UI transitions are 120 to 200ms. Respect prefers-reduced-motion by cutting particles and light pulses, not by cutting the game.
+Slow and heavy. UI transitions are 120 to 200ms. Respect prefers-reduced-motion by cutting particles and light pulses, not by cutting the game.
 
 ## Output
 

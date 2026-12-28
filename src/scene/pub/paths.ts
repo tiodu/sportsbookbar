@@ -8,20 +8,19 @@ import { SEATS, TABLES } from "./roomGeometry";
  */
 
 const CELL = 0.2;
-const RADIUS = 0.38;
-const MIN_X = -2.1;
+const RADIUS = 0.28;
+const MIN_X = -2.35;
 const MAX_X = 4.6;
-const MIN_Z = -3.4;
+const MIN_Z = -3.0;
 const MAX_Z = 3.6;
 const COLS = Math.round((MAX_X - MIN_X) / CELL) + 1;
 const ROWS = Math.round((MAX_Z - MIN_Z) / CELL) + 1;
 
 const CIRCLES: readonly { x: number; z: number; r: number }[] = [
-  ...TABLES.map((t) => ({ ...t, r: 0.72 })),
-  ...SEATS.map(({ x, z }) => ({ x, z, r: 0.27 })),
-  ...CAST.filter((c) => c.x > MIN_X).map(({ x, z }) => ({ x, z, r: 0.4 })),
-  { x: -1.45, z: -3.4, r: 0.4 }, // plant
-  { x: 4.35, z: -3.2, r: 0.65 }, // casino machine
+  ...TABLES,
+  ...SEATS.map(({ x, z }) => ({ x, z, r: 0.2 })),
+  ...CAST.filter((c) => c.x > MIN_X).map(({ x, z }) => ({ x, z, r: 0.28 })),
+  { x: 4.45, z: -3.5, r: 0.45 }, // the machine
 ];
 
 /** `slack` forgives a graze of that many units, for checking whole lines. */

@@ -18,7 +18,6 @@ export function Scene() {
 
   return (
     <Canvas
-      flat
       shadows
       orthographic
       camera={{ ...CAMERA, position: [...CAMERA.position] }}

@@ -5,7 +5,7 @@ Read this first in a new session. Branch: `claude/vite-react-three-scaffold-t7zf
 ## Where the project is
 
 - **Phase 1, fixes: done.** Live match engine, honest `sim:verify`, demo match timing (goal 1:45, full time 3:00), offline fonts, phone framing.
-- **Phase 2, style: open.** The game currently runs the first toy style (`src/scene/pub/`). It works, but the owner no longer wants that look: it reads as childish for a betting product. Do not extend it.
+- **Phase 2, style: approved and built, awaiting review.** The pub and everyone in it run the painted regulars style (`src/scene/pub/`), at 22 draw calls. The art direction guide and tokens match it.
 - **Next phases:** 3 live telly, 4 the bet, 5 goal and win moments, 6 ad break, clubs, league table, 7 rehearsal.
 
 ## The style decision
@@ -14,13 +14,11 @@ Read this first in a new session. Branch: `claude/vite-react-three-scaffold-t7zf
 |---|---|---|
 | Toy pub (Archero 2) | Liked, then rejected: too childish for gambling | https://claude.ai/artifact/3HuVbYviEUBUtQtF2aNoGA |
 | Architect's model | "Could be a start", but bland, no soul | https://claude.ai/artifact/XNxxqXbbphmCeYZTG2pN2x |
-| Painted regulars | Proposed, awaiting the owner's verdict | https://claude.ai/artifact/PQGqmrNKn5XBfRsVkPh9AU |
+| Painted regulars | **Approved 28 December 2026** | https://claude.ai/artifact/PQGqmrNKn5XBfRsVkPh9AU |
 
 The owner liked these references: Beryl Cook, The Triplets of Belleville, Team Fortress 2, Disco Elysium, Thank Goodness You're Here!. Borrow qualities, never copy an artist's work.
 
 The tension to hold: soul comes from adult caricature (age, wear, attitude), childishness from cute proportions. UK ad guidance flags child-oriented cartoon styles and exaggerated features, so test with "who is this for?" and get specialist advice before anything is public.
-
-`.claude/skills/art-direction/SKILL.md` and `src/art/tokens.ts` still describe the toy style. Once the owner approves a style, rewrite both in one commit.
 
 ## Files for the painted style
 
@@ -34,7 +32,7 @@ The tension to hold: soul comes from adult caricature (age, wear, attitude), chi
 
 ## Waiting on the owner
 
-1. Is "painted regulars" the style? Close-ups when talking to someone? A character artist?
+1. Close-ups when talking to someone? A character artist?
 2. Should odds drift with the clock in play? Recommended: yes. Today they only change on goals, red cards and half time.
 3. Remove the casino machine and goal confetti? Recommended: yes. Both are in the demo script, so update it too.
 4. When to update `main`.

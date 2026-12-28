@@ -1,14 +1,16 @@
 import { Html } from "@react-three/drei";
 import { COLORS, FONT_BODY } from "../art/tokens";
 
-// Just above a blob's head (the tallest, Bridie's bun, reaches 1.42). The bubble's
-// bottom edge sits here, so it grows upwards, away from the face.
-const ANCHOR_HEIGHT = 1.5;
+interface SpeechBubbleProps {
+  text: string;
+  /** Just above the speaker's head. The bubble grows upwards from here. */
+  height: number;
+}
 
-/** A line of dialogue above an avatar. Place it in the avatar's own group. */
-export function SpeechBubble({ text }: { text: string }) {
+/** A line of dialogue above someone. Place it in their own group. */
+export function SpeechBubble({ text, height }: SpeechBubbleProps) {
   return (
-    <Html position={[0, ANCHOR_HEIGHT, 0]} zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
+    <Html position={[0, height, 0]} zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
       <div
         style={{
           transform: "translate(-50%, -100%)",
@@ -16,7 +18,6 @@ export function SpeechBubble({ text }: { text: string }) {
           color: COLORS.ink,
           background: COLORS.foam,
           border: `2px solid ${COLORS.ink}`,
-          borderRadius: 12,
           fontWeight: 700,
           padding: "0.3em 0.6em",
           // Scales with the room: 10px on a phone held sideways, 24px at 1080p.

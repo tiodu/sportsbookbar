@@ -5,12 +5,13 @@ export interface FloorPoint {
   z: number;
 }
 
-/** A stool: where it is and how high its top sits. */
+/** A seat: where it is, how high its top sits and which way it faces. */
 export interface SeatPoint extends FloorPoint {
   y: number;
+  facing: number;
 }
 
-export const PLAYER_START: FloorPoint = { x: -0.9, z: 2.85 };
+export const PLAYER_START: FloorPoint = { x: -1.2, z: 1.3 };
 
 interface PlayerState {
   position: FloorPoint;

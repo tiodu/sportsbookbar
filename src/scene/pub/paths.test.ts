@@ -32,6 +32,6 @@ describe("findPath", () => {
 
   it("walks round a table rather than through it", () => {
     const table = TABLES[0];
-    expect(findPath({ x: table.x, z: table.z - 1.5 }, { x: table.x, z: 3.4 }).length).toBeGreaterThan(1);
+    expect(findPath({ x: table.x, z: table.z - 1.2 }, { x: table.x, z: 3.0 }).length).toBeGreaterThan(1);
   });
 });

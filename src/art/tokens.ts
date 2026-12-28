@@ -11,50 +11,54 @@
 
 export const COLORS = {
   // The room and interface.
-  crt: "#35E0D6", // telly glow, neon trim, live indicators, odds
-  arcade: "#B44BFF", // the casino machine, and nothing else
-  alert: "#E07050", // errors, insufficient balance
-  honey: "#D08A4C", // counter top, tables, shelves, window frames.
-  timber: "#A35A30", // counter body, rails, shelving.
-  timberDark: "#7A3F24", // table legs, skirting, sign frame.
-  plankLight: "#D4975A", // floor planks.
-  plankMid: "#C98A4E", // floor planks.
-  plankDark: "#BD7C43", // floor planks.
-  plankGap: "#7D4A28", // floor base showing between planks.
-  wallCream: "#F4D9A6", // upper walls, panels.
-  wallCap: "#FBE9C6", // tops of the cutaway walls.
-  foam: "#FFF3DA", // pint heads, scarf stripes, interface panels, text on dark.
-  pubGreen: "#2F8F63", // wall panels, rug, Mossy's apron.
-  pubGreenDark: "#1F6B4B", // panelling behind, lampshades, sign field.
-  backdrop: "#17453A", // everything outside the room.
-  stoolRed: "#D9483B", // bar stools, rug edge, plant pot.
-  brassGold: "#FFC94D", // wins, the selected choice, sign lettering, player ring.
-  tapBrass: "#F2B63C", // taps, foot rail, fittings.
-  ink: "#3A2030", // outlines and text. Never pure black.
-  screenNavy: "#142436", // scoreboard and behind data.
-  pitch: "#37C872", // the pitch on the telly.
+  backdrop: "#1D0F0A", // everything outside the room
+  barWood: "#5C2A16", // counter, back bar, tables
+  barWoodDark: "#341810", // base, shadowed wood, chair frames
+  floorLight: "#7A5136", // floorboards
+  floorMid: "#6B452D", // floorboards
+  floorDark: "#5B3925", // floorboards
+  smokeWall: "#A8835A", // upper walls, stained by decades of smoke
+  smokeCap: "#C9A878", // cornice, wall edges
+  panelGreen: "#2F6142", // panelling, bench, Mossy apron
+  panelGreenDark: "#1E4430", // panelling behind, sign field
+  oxblood: "#6A2A24", // stools, rug
+  foam: "#EFDFBD", // linen, foam, paper, interface panels, text on dark
+  ink: "#24140E", // text and buttons. Never pure black
+  brassGold: "#D9A04A", // brass, sign lettering, wins, player base
+  stoutBlack: "#1A0C08", // pints, boots
+  tweed: "#5A5148", // caps, trousers, tape
+  screenNavy: "#142028", // scoreboard and behind data
+  pitch: "#2C7650", // the match
+  crt: "#4FC9BD", // live match information, and the spill of the telly
+  arcade: "#8A63A8", // the casino machine, and nothing else
+  alert: "#D9674A", // errors, insufficient balance
 
-  // Characters, small props and light.
-  blobCoral: "#FF7F6B", // player body
-  blobPeach: "#F6CFA2", // Mossy body
-  blobApricot: "#F2A55C", // Deco body
-  blobSand: "#E8C8A8", // Bridie body
-  blobLilac: "#B9B2F5", // Fitz body
-  cheek: "#FF8F7A", // cheeks
-  eyeShine: "#FFFFFF", // eye highlight only
-  capGrey: "#6B6F78", // Mossy cap
-  hairSilver: "#DCD6E6", // Bridie hair, Mossy moustache
-  leaf: "#46A878", // plant, light rug centre
-  stoutBrown: "#4A2413", // stout in a pint
-  machinePurple: "#5C2F86", // casino machine body, with arcade
-  tellyFrame: "#2B2536", // telly surround
-  skyBlue: "#7CC8EE", // evening sky through the window, top
-  skyGold: "#FFD58A", // evening sky, horizon
-  skyline: "#6FA7A0", // rooftops through the window
-  keyLight: "#FFF0D2", // key light. Never a surface colour
-  fillSky: "#FFF4E0", // hemisphere light, upper. Never a surface colour
-  fillGround: "#C98A6A", // hemisphere light, lower. Never a surface colour
-  lampGlow: "#FFB65C", // pendant light. Never a surface colour
+  // People, small props and light.
+  skinRuddy: "#C07A56", // Mossy
+  skinOlive: "#A96A48", // Deco
+  skinPale: "#CF9878", // Bridie
+  skinSallow: "#C68A66", // Fitz
+  skinPlayer: "#8E583C", // player
+  noseRed: "#B8523C", // noses, cheeks, ears
+  hairWhite: "#CFC4B2", // Mossy, Bridie
+  hairDark: "#2A1710", // Deco, player
+  hairSandy: "#7A4E2C", // Fitz brows
+  shirtLinen: "#CDBE9E", // Mossy shirt
+  coatSlate: "#3A4C58", // Deco jacket
+  coatCamel: "#8A5634", // Bridie coat
+  coatOlive: "#565E3C", // Fitz coat
+  coatRust: "#7E3426", // player jacket
+  hatPurple: "#4A3880", // Fitz hat
+  bottleGreen: "#2E5A34", // bottles
+  bottleAmber: "#94561C", // bottles
+  bottleRed: "#6E2018", // bottles
+  duskHigh: "#2A3654", // window, top
+  duskLow: "#D08A52", // window, horizon
+  rooftop: "#231C24", // window, rooftops
+  lampLight: "#FFB466", // lamp light. Never a surface colour
+  keyLight: "#FFD9A8", // key light. Never a surface colour
+  fillSky: "#8C86A8", // fill light, upper. Never a surface colour
+  fillGround: "#5A3424", // fill light, lower. Never a surface colour
 } as const;
 
 export type ColorToken = keyof typeof COLORS;
