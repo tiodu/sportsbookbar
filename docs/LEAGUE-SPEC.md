@@ -25,7 +25,7 @@ Character lines are not decoration. NPC banter, ad gags and commentary all pull 
 
 Poisson, with home advantage and form.
 
-leagueAvgGoals equals 1.35 per team per match.
+leagueAvgGoals equals 1.22 per team per match. Not 1.35: with these club ratings and home advantage, 1.35 gives about 3.04 goals a match, over the 3.0 ceiling in the calibration test below.
 homeAdvantage equals 1.15.
 
 lambdaHome equals leagueAvgGoals times attackHome times (1 divided by defenceAway) times homeAdvantage times formHome.
@@ -47,9 +47,15 @@ pricedOdds equals fairOdds divided by overround, rounded to 2 decimal places.
 
 A 6% margin is roughly what a real book runs on a match winner market. It matters because anyone from the industry will check, and because it is the honest answer to "how would this make money."
 
+### Suspended selections
+
+A selection has either a price or no price. It is suspended, and its price is null, when it is decided or so near-certain that the priced odds would round to 1.00 or less, or when it would be longer than 501. So no price is ever 1.00 or below, and none is infinite. Over 2.5 after three goals, both teams to score once both have, and every market at full time are all suspended. The UI must show a suspended selection as unavailable and must not accept a bet on it.
+
+Suspension is per selection. A side leading late can be suspended while the draw is still on offer.
+
 ## In-play
 
-Recompute after every goal and at half time, using remaining match time and the current scoreline. Odds should visibly move on the telly when a goal goes in. That movement is free drama and costs nothing once the model exists.
+Recompute after every goal, after every red card and at half time, using remaining match time and the current scoreline. Odds should visibly move on the telly when a goal goes in. That movement is free drama and costs nothing once the model exists.
 
 ## Markets for v1
 
@@ -65,6 +71,17 @@ The telly needs something to say between goals. Event types are: kickoff, goal (
 
 Event rates scale off the same attributes. Scorpio City get more cards. A red card lowers the sending-off side's lambda for the remainder, which the odds then reflect. Small detail, disproportionate credibility.
 
+The numbers:
+
+- Cards: a base of 2 per team per match, adjusted slightly for defence, and 1.8 times that for Scorpio City. That gives about 4.2 cards a match, and Scorpio City about 3.4 of their own.
+- Red cards: 4% of cards, about 0.17 a match, or roughly one match in seven.
+- A red card multiplies the sent-off side's lambda by 0.75 for the remainder. The opponent's lambda does not change.
+- Prices allow for the red cards still to come. Each side's lambda is scaled by the average reduction expected over the time left, about 1% before kickoff. Without this the engine scores slightly fewer goals than the prices claim.
+
+halfTime fires once, at 45. fullTime fires once, at 90.
+
+In the scripted demo match, goals and red cards come only from the script.
+
 ## Season
 
 Single round robin, 12 clubs, 11 matchdays, then it loops with the table archived. The bar always has a fixture list and a table, which is what turns a demo into a world.
@@ -76,5 +93,10 @@ npm run sim:verify must pass before any sim change merges:
 - Mean goals per match between 2.4 and 3.0
 - Home win rate between 42% and 48%
 - Draw rate between 22% and 28%
-- No club finishing on more than 85% or fewer than 15% of available points
-- Implied probability from priced odds tracks realised outcome frequency within 2 percentage points across 10,000 seasons
+- No club finishing on more than 85% or fewer than 15% of available points, on average across all seasons. A single season can go outside that by chance.
+- Across 10,000 quick-simmed seasons, the model's probabilities track realised outcome frequency within 2 percentage points
+- In the live tick engine, the probability implied by the priced odds, with the margin divided out, tracks realised frequency within 2 percentage points. This is checked in 5-point probability buckets for every selection in all three markets. A bucket is held to 2 points only when that is at least three standard errors for its sample; thinner ones are allowed three standard errors on top
+- Live goals per match within 0.03 of the goals implied by the over/under price
+- Live cards between 3 and 5 a match, red cards between 0.1 and 0.25, Scorpio City highest
+
+The quick-sim check draws scores from the same matrix that sets the probabilities, so it cannot catch a pricing error. The live-engine check can.
