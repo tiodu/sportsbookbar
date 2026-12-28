@@ -9,7 +9,7 @@ import { wanderOffset } from "./wander";
 const LINE_DURATION_S = 7;
 
 interface PatronProps {
-  basePosition: [number, number];
+  basePosition: readonly [number, number];
   color: string;
   /** Desyncs this patron's wander and line-cycling from the others. */
   phase: number;

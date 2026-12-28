@@ -20,7 +20,7 @@ const BARTENDER_LINES = [
 const LINE_DURATION_S = 6;
 
 interface BartenderProps {
-  basePosition: [number, number];
+  basePosition: readonly [number, number];
 }
 
 export function Bartender({ basePosition }: BartenderProps) {
