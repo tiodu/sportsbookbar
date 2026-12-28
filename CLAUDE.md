@@ -50,3 +50,5 @@ Enforced, not aspirational. The demo runs on a laptop we do not control, possibl
 ## How we work
 
 One roadmap phase per branch. Every phase ends with a screen recording, reviewed before merge. Read docs/ARCHITECTURE.md before touching structure and docs/LEAGUE-SPEC.md before touching the sim.
+
+Starting a new session? Read docs/HANDOFF.md first.
