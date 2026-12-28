@@ -6,6 +6,7 @@
 
 import type { Rng } from "./rng";
 import type { Team, TeamId } from "./teams";
+import { applyExpectedRedCards } from "./events";
 import {
   buildScoreMatrix,
   computeMatchLambdas,
@@ -210,13 +211,20 @@ export function simulateSeason(rng: Rng, teams: readonly Team[]): SeasonResult {
 
     const formHome = computeForm(results, fixture.home);
     const formAway = computeForm(results, fixture.away);
-    const { lambdaHome, lambdaAway } = computeMatchLambdas(
-      home.attack,
-      home.defence,
-      away.attack,
-      away.defence,
-      formHome,
-      formAway,
+    // The same expected-red-card adjustment the live engine prices with,
+    // so quick-simmed and live matches share one model.
+    const { lambdaHome, lambdaAway } = applyExpectedRedCards(
+      computeMatchLambdas(
+        home.attack,
+        home.defence,
+        away.attack,
+        away.defence,
+        formHome,
+        formAway,
+      ),
+      home,
+      away,
+      90,
     );
     const matrix = buildScoreMatrix(lambdaHome, lambdaAway);
     const preMatchProbabilities = matchWinnerProbabilities(matrix);
